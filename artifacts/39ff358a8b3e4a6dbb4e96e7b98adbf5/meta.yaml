@@ -1,0 +1,15 @@
+artifact_uri: file:///home/runner/work/Workflow-CI/Workflow-CI/mlruns/0/39ff358a8b3e4a6dbb4e96e7b98adbf5/artifacts
+end_time: 1796789442426
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 39ff358a8b3e4a6dbb4e96e7b98adbf5
+run_name: invincible-shoat-752
+run_uuid: 39ff358a8b3e4a6dbb4e96e7b98adbf5
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796789436240
+status: 3
+tags: []
+user_id: runner
