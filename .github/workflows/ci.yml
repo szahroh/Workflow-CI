@@ -1,0 +1,41 @@
+name: CI Retraining
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["MLProject/**", ".github/workflows/**"]
+permissions:
+  contents: write
+env:
+  MLFLOW_TRACKING_URI: file://${{ github.workspace }}/mlruns
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/telco-churn
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - run: pip install mlflow==2.19.0 scikit-learn==1.5.2 pandas==2.2.3 "sqlalchemy<2.1"
+      - name: Latih model dengan MLflow Project
+        run: |
+          mlflow run MLProject --env-manager=local
+          echo "RUN_ID=$(cat MLProject/run_id.txt)" >> "$GITHUB_ENV"
+      - name: Simpan artefak ke repository
+        run: |
+          mkdir -p "artifacts/$RUN_ID"
+          cp -r mlruns/0/"$RUN_ID"/. "artifacts/$RUN_ID/"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts
+          git commit -m "Artefak model $RUN_ID"
+          git push
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build dan push Docker image
+        run: |
+          mlflow models build-docker -m "runs:/$RUN_ID/model" -n "$IMAGE:latest"
+          docker push "$IMAGE:latest"
